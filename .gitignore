@@ -150,3 +150,6 @@ vite.config.ts.timestamp-*
 
 # Macos file system cruft
 .DS_Store
+
+# dev env database
+db.sqlite
