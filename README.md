@@ -8,8 +8,6 @@ Small authorisation and authentication server
 
 Password reset to generate a unique URL the admin can send to the user for them to choose their new password
 
-<!-- TODO: consider if a homepage even makes sense at all -->
-<!-- TODO: write seed data for dev -->
 <!-- TODO: write load test that creates like a thousand or such of users and licences -->
 <!-- TODO: bulk grant licence flow (both multi licence to one user; multi user to one licence) -->
 

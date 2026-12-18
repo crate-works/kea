@@ -1,6 +1,4 @@
 // TODO: remove this file in favour of database.ts
-import Koa from "koa";
-
 import sqlite from "node:sqlite";
 import bcrypt from "bcrypt";
 

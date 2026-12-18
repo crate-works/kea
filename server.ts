@@ -8,10 +8,9 @@ import views from "@ladjs/koa-views";
 
 import router from "./src/router";
 
-// import {database, init} from "./authentication";
+import { provider } from "./src/oidc_provider"
 
-
-// import database, { migrate } from "./src/database";
+import { migrate } from "./src/database";
 
 const body = koaBody({
   text: false,
@@ -23,6 +22,9 @@ const body = koaBody({
 const app = new Koa();
 
 if (!process.env.SESSION_SECRET) throw new Error("must set SESSION_SECRET");
+
+// trust x-forwarded-* headers, so /oidc/.well-known/configuration shows the correct URLs in production
+if (process.env.NODE_ENV == 'production') app.proxy = true;
 
 app.keys = [process.env.SESSION_SECRET];
 
@@ -52,9 +54,8 @@ app.use(async function (ctx, next) {
 });
 app.use(router.routes()).use(router.allowedMethods());
 // TODO: enable this
-// app.use(mount("/oidc", provider));
-
-// migrate()
+app.use(mount("/oidc", provider));
+migrate()
 
 app.listen(3001);
 

@@ -11,11 +11,45 @@ export function migrate() {
   }
 
   switch (user_version) {
+    // DON'T modify migration code for old versions, only add new migrations on top
     case 0:
+      database.exec(`
+          CREATE TABLE users(
+            id INTEGER PRIMARY KEY,
+            username TEXT,
+            full_name TEXT,
+            password TEXT,
+            is_admin INTEGER DEFAULT 0
+          ) STRICT
+        `);
+      database.exec(`
+          CREATE TABLE users_licences(
+            id INTEGER PRIMARY KEY,
+            user_id INTEGER,
+            licence_id INTEGER
+          ) STRICT
+        `);
+      database.exec(`
+          CREATE TABLE licences(
+            id INTEGER PRIMARY KEY,
+            uri TEXT,
+            name TEXT
+          ) STRICT
+        `);
+      database.exec(`
+          CREATE TABLE applications(
+            id INTEGER PRIMARY KEY,
+            licence_id INTEGER,
+            user_id INTEGER,
+            text TEXT
+          ) STRICT
+        `);
       database.prepare("PRAGMA user_version = 1").get()
-      console.log('updated to version one')
+      console.log('Database updated to version one')
+    // We want falling through the switch's default to happen for unrecognised versions
+    case 1: console.log('Database at latest version'); break;
     default:
-      console.log('migration finished')
+      throw new Error(`Unrecognised database version (${user_version})`)
   }
 }
 

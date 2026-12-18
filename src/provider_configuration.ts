@@ -16,23 +16,15 @@ export default {
   clients: [
     {
       // TODO: get id and secret from env
-      client_id: "foo",
-      // client_secret: "bar",
+      client_id: "authnz",
+      client_secret: "authnz",
       redirect_uris: [
-        "http://localhost:9009/auth/callback",
-        "http://localhost:1234/oidc-client/sample.html",
-        "http://localhost:1234/oidc-client",
-        "https://openidconnect.net/callback",
-        "https://jwt.io", // using jwt.io as redirect_uri to show the ID Token contents
-        "http://localhost:8080/auth/callback",
-      ],
-      post_logout_redirect_uris: [
-        "http://localhost:1234/oidc-client/sample.html",
+        "http://localhost:8080/oauth/callback",
       ],
       response_types: ["code", "id_token", "code id_token"],
-      grant_types: ["authorization_code"],
-      token_endpoint_auth_method: "none",
-      claims_supported: ["full_name", "name", "first_name"],
+      grant_types: ["authorization_code", "refresh_token"],
+      token_endpoint_auth_method: "client_secret_basic",
+      claims_supported: [ ]
     },
   ],
   // claims: {

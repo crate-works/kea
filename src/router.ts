@@ -1,11 +1,14 @@
 import Router, { RouterMiddleware } from "@koa/router";
 import * as z from "zod";
+import { Middleware } from "koa";
+import koaBody from "koa-body";
 
 import User, { UserType } from "./User";
 import Licence, { LicenceType } from "./Licence";
-import koaBody from "koa-body";
 import Application, { ApplicationType } from "./Application";
-import { Middleware } from "koa";
+import { provider } from "./oidc_provider"
+import assert from "assert";
+
 
 const body = koaBody({
   text: false,
@@ -70,7 +73,12 @@ const LoginReq = z.object({
 });
 // TODO: admin login validation
 router.get("/login", async (ctx) => {
-  return ctx.render("login/form");
+  return ctx.render("login/form",
+    {
+      forgotPasswordHelp: "Please contact the administrator to reset your password.",
+      requestAccountHelp: "Please contact the administrator to request an account.",
+    }
+  );
 });
 router.post("/login", body, validate(LoginReq), async (ctx) => {
   const { username, password } = ctx.req.body as z.infer<typeof LoginReq>;
@@ -260,6 +268,7 @@ applicationRouter.get("/application/:id", async function (ctx) {
 router.get("/entitlements", body, async (ctx, _next) => {
   const apiKey = ctx.headers["x-rems-api-key"];
   const userId = ctx.headers["x-rems-user-id"];
+  console.log(`entitlements for ${userId}`)
   // TODO: validate api key and user id etc etc
 
   if (apiKey) {
@@ -318,10 +327,95 @@ router.get("/catalogue/application", async (ctx, _next) => {
   }
 });
 
+const interactionRouter = new Router()
+interactionRouter.get("/interaction/:uid", async function (ctx, next) {
+  const {
+    uid, prompt, params, session,
+  } = await provider.interactionDetails(ctx.req, ctx.res);
+  switch (prompt.name) {
+    case 'login':
+      return ctx.render('login/oidc_form', {
+        uid,
+      })
+    case 'consent':
+      return ctx.render('consent', {
+        uid,
+      })
+  }
+})
+interactionRouter.post("/interaction/:uid/login", body, async function (ctx, next) {
+  const { prompt: { name } } = await provider.interactionDetails(ctx.req, ctx.res);
+  const { username, password } = ctx.req.body as z.infer<typeof LoginReq>;
+
+  assert.equal(name, 'login')
+
+  assert.equal(User.byUsername(username).username, username);
+
+  const result = {
+    login: {
+      accountId: username
+    }
+  }
+
+  return provider.interactionFinished(ctx.req, ctx.res, result, {
+    mergeWithLastSubmission: false,
+  })
+})
+interactionRouter.post('/interaction/:uid/confirm', body, async function (ctx, next) {
+  const interactionDetails = await provider.interactionDetails(ctx.req, ctx.res);
+  const { prompt: { name, details }, params, session: { accountId } } = interactionDetails;
+  assert.equal(name, 'consent');
+
+  let { grantId } = interactionDetails;
+  let grant;
+
+  if (grantId) {
+    // we'll be modifying existing grant in existing session
+    grant = await provider.Grant.find(grantId);
+  } else {
+    // we're establishing a new grant
+    grant = new provider.Grant({
+      accountId,
+      clientId: params.client_id,
+    });
+  }
+
+  if (details.missingOIDCScope) {
+    grant.addOIDCScope(details.missingOIDCScope.join(' '));
+  }
+  if (details.missingOIDCClaims) {
+    grant.addOIDCClaims(details.missingOIDCClaims);
+  }
+  if (details.missingResourceScopes) {
+    for (const [indicator, scope] of Object.entries(details.missingResourceScopes)) {
+      grant.addResourceScope(indicator, scope.join(' '));
+    }
+  }
+  if (details.rar) {
+    for (const rar of details.rar) {
+      grant.addRar(rar);
+    }
+  }
+
+  grantId = await grant.save();
+
+  const consent = {};
+  if (!interactionDetails.grantId) {
+    // we don't have to pass grantId to consent, we're just modifying existing one
+    consent.grantId = grantId;
+  }
+
+  const result = { consent };
+  return provider.interactionFinished(ctx.req, ctx.res, result, {
+    mergeWithLastSubmission: true,
+  });
+})
+
 
 router
   .use(userRouter.routes())
   .use(licenceRouter.routes())
-  .use(applicationRouter.routes());
+  .use(applicationRouter.routes())
+  .use(interactionRouter.routes())
 
 export default router;

@@ -101,7 +101,10 @@ export function findAccount(ctx: Koa.Context, id: string) {
     return {
       accountId: result.username,
       async claims() {
-        return { sub: result.username };
+        console.log('claims called')
+        return {
+          sub: result.username,
+        };
       },
     };
   } else {
