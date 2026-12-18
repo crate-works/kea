@@ -336,10 +336,14 @@ interactionRouter.get("/interaction/:uid", async function (ctx, next) {
     case 'login':
       return ctx.render('login/oidc_form', {
         uid,
+        forgotPasswordHelp: "Please contact the administrator to reset your password.",
+        requestAccountHelp: "Please contact the administrator to request an account.",
       })
     case 'consent':
       return ctx.render('consent', {
         uid,
+        forgotPasswordHelp: "Please contact the administrator to reset your password.",
+        requestAccountHelp: "Please contact the administrator to request an account.",
       })
   }
 })
