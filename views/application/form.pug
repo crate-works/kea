@@ -1,9 +1,10 @@
 extends ../index
 
 block main
-  h1 Licence application
-  p Please fill out the below form to apply for access to #{`'${licence.name}'` || "this licence"}.
-  form(method="post" action=`/apply/${licence.id}`)
-    label #{question || "Please give some information about who you are and why you want to access the licenced data:"}
+  h1 License application
+  p Please fill out the below form to apply for access to #{`'${license.name}'` || "this license"}.
+  form(method="post" action=`/application/new`)
+    input(hidden name="licenseId" value=`${license.id}`)
+    label #{question || "Please give some information about who you are and why you want to access the licensed data:"}
       textarea(name="applicationText")
     button Apply

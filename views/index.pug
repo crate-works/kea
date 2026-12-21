@@ -6,15 +6,15 @@ html(lang='en')
     meta(charset='utf-8')
     meta(name='viewport' content='width=device-width, initial-scale=1')
     block head
-      title #{title ? `${title} • ` : ""}Licence manager
+      title #{title ? `${title} • ` : ""}License manager
     link(rel='stylesheet' href='/css/index.css')
   body
     header(role="banner")
-      .title: a(href="/") Licence manager
-      nav(aria-label="Licence & authorisation manager")
-        ul(role="menubar" aria-label="Licence & authorisation manager")
+      .title: a(href="/") License manager
+      nav(aria-label="License & authorisation manager")
+        ul(role="menubar" aria-label="License & authorisation manager")
           li(role="none"): a(role="menuitem" href="/users") Users
-          li(role="none"): a(role="menuitem" href="/licences") Licences
+          li(role="none"): a(role="menuitem" href="/licenses") Licenses
           if session && session.currentUser
             //- TODO: this is invisible to screenreaders
             li(role="menuitem")= session.currentUser.full_name

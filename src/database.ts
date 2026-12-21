@@ -23,14 +23,14 @@ export function migrate() {
           ) STRICT
         `);
       database.exec(`
-          CREATE TABLE users_licences(
+          CREATE TABLE users_licenses(
             id INTEGER PRIMARY KEY,
             user_id INTEGER,
-            licence_id INTEGER
+            license_id INTEGER
           ) STRICT
         `);
       database.exec(`
-          CREATE TABLE licences(
+          CREATE TABLE licenses(
             id INTEGER PRIMARY KEY,
             uri TEXT,
             name TEXT
@@ -39,7 +39,7 @@ export function migrate() {
       database.exec(`
           CREATE TABLE applications(
             id INTEGER PRIMARY KEY,
-            licence_id INTEGER,
+            license_id INTEGER,
             user_id INTEGER,
             text TEXT
           ) STRICT

@@ -1,31 +1,31 @@
 extends ../index
 
 prepend head
-  - const title = "Licences"
-  if newLicence
+  - const title = "Licenses"
+  if newLicense
     meta(http-equiv="refresh" content="0;url=?")
 
 block main
-  h1 Licence Management
+  h1 License Management
   table
     tr
-      th Licence ID
+      th License ID
       th Name
       //- TODO: files maybe
       th Actions
-    each licence in licences
-      tr(class=`${licence.id === newLicence ? 'new' : ''}`)
-        td #{licence.uri}
-        td #{licence.name}
+    each license in licenses
+      tr(class=`${license.id === newLicense ? 'new' : ''}`)
+        td #{license.uri}
+        td #{license.name}
         //- td
-          //- +action("Delete", `/licences/${licence.id}`, "delete")
-        td: +action("View", `View licence`, `/licences/${licence.id}`, "get")
+          //- +action("Delete", `/licenses/${license.id}`, "delete")
+        td: +action("View", `View license`, `/licenses/${license.id}`, "get")
 
     else
-      tr: td(colspan=3) There are no licences.
+      tr: td(colspan=3) There are no licenses.
     tr: td(colspan=3 )
-      +popover("create-licence", "+ new thing-y")
-        form(method="post" action=`/licences`)
+      +popover("create-license", "+ new thing-y")
+        form(method="post" action=`/licenses`)
           label ID (must be a URL)
             input(type="url" name="uri")
           label Name

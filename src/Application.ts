@@ -5,7 +5,7 @@ import database from "./database";
 const schema = z.object({
   id: z.number(),
   user_id: z.number(),
-  licence_id: z.number(),
+  license_id: z.number(),
   text: z.string().nullable(),
 });
 
@@ -23,14 +23,14 @@ function all() {
 }
 
 
-function create(userId: string, licenceId: string, text: string | null = null) {
+function create(userId: number, licenseId: string, text: string | null = null) {
   return database
     .prepare(
       `
-      INSERT INTO applications (user_id, licence_id, text) VALUES (?, ?, ?)
+      INSERT INTO applications (user_id, license_id, text) VALUES (?, ?, ?)
     `,
     )
-    .run(userId, licenceId, text);
+    .run(userId, licenseId, text);
 }
 
 function byId(id: string | number | bigint) {
@@ -46,7 +46,7 @@ function byId(id: string | number | bigint) {
   );
 }
 
-function licences(userId: string) {
+function licenses(userId: string) {
   const schema = z.array(
     z.object({
       id: z.number(),
@@ -59,8 +59,8 @@ function licences(userId: string) {
     database
       .prepare(
         `
-      SELECT * FROM users_licences ul
-      JOIN licences l ON ul.licence_id = l.id
+      SELECT * FROM users_licenses ul
+      JOIN licenses l ON ul.license_id = l.id
       WHERE ul.user_id = ?
     `,
       )
@@ -72,6 +72,6 @@ export default {
   all,
   create,
   byId,
-  licences,
+  licenses,
   schema,
 };

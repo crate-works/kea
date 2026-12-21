@@ -6,7 +6,7 @@ import session from "koa-session";
 import cors from "@koa/cors";
 import views from "@ladjs/koa-views";
 
-import router from "./src/router";
+import router from "./src/routes";
 
 import { provider } from "./src/oidc_provider"
 

@@ -66,7 +66,7 @@ function byUsername(username: string) {
   );
 }
 
-function licences(userId: string) {
+function licenses(userId: string) {
   const schema = z.array(
     z.object({
       id: z.number(),
@@ -79,8 +79,8 @@ function licences(userId: string) {
     database
       .prepare(
         `
-      SELECT * FROM users_licences ul
-      JOIN licences l ON ul.licence_id = l.id
+      SELECT * FROM users_licenses ul
+      JOIN licenses l ON ul.license_id = l.id
       WHERE ul.user_id = ?
     `,
       )
@@ -105,7 +105,7 @@ function applications(userId: string) {
       .prepare(
         `
       SELECT * FROM applications a
-      JOIN licences l ON a.licence_id = l.id
+      JOIN licenses l ON a.license_id = l.id
       WHERE a.user_id = ?
     `,
       )
@@ -139,7 +139,7 @@ export default {
   create,
   byId,
   byUsername,
-  licences,
+  licenses,
   applications,
   schema,
   authenticate,

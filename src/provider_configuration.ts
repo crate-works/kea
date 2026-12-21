@@ -1,10 +1,37 @@
+import Koa from "koa";
 import { type Configuration } from "oidc-provider";
-import { findAccount } from "../authentication.js";
 
 import _SqliteAdapter from "./sqlite_adapter.js";
+import database from "./database.js";
 
 function _pkceRequired(_a: any, _b: any) {
   return false;
+}
+
+function findAccount(_ctx: Koa.Context, id: string) {
+  if (id) {
+    // return database.prepare(`SELECT username FROM users`).get()
+    const query = database.prepare(
+      "SELECT username FROM users WHERE username = ?",
+    );
+    const result = query.get(id);
+
+    if (!result) {
+      throw new Error("account not found");
+    }
+
+    return {
+      accountId: result.username,
+      async claims() {
+        console.log('claims called')
+        return {
+          sub: result.username,
+        };
+      },
+    };
+  } else {
+    return {};
+  }
 }
 
 // TODO: custom error page

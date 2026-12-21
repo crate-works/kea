@@ -1,4 +1,4 @@
-import { database } from "../authentication";
+import database from "./database";
 import * as z from "zod";
 import User from "./User";
 
@@ -8,14 +8,14 @@ const schema = z.object({
   name: z.string(),
 });
 
-export type LicenceType = z.infer<typeof schema>;
+export type LicenseType = z.infer<typeof schema>;
 
 function byId(id: string | number | bigint) {
   return schema.optional().parse(
     database
       .prepare(
         `
-      SELECT * from licences
+      SELECT * from licenses
       WHERE id = ?
     `,
       )
@@ -27,7 +27,7 @@ function byUri(uri: string) {
     database
       .prepare(
         `
-      SELECT * from licences
+      SELECT * from licenses
       WHERE uri = ?
     `,
       )
@@ -35,62 +35,63 @@ function byUri(uri: string) {
   );
 }
 
-function users(licenceId: string) {
+function users(licenseId: string) {
   const results = database
     .prepare(
       `
     SELECT u.* FROM users u
-    RIGHT JOIN users_licences ul
+    RIGHT JOIN users_licenses ul
     ON ul.user_id = u.id
-    WHERE ul.licence_id = ?
+    WHERE ul.license_id = ?
   `,
     )
-    .all(licenceId);
+    .all(licenseId);
   return z.array(User.schema).parse(results);
 }
 
-function forUser(userId: string) {
+function forUser(username: string) {
   // TODO: handle auth
   return database
     .prepare(
       `
-    SELECT * FROM users_licences ul
-    JOIN licences l ON ul.licence_id = l.id
-    WHERE ul.user_id = ?
+    SELECT * FROM users_licenses ul
+    JOIN licenses l ON ul.license_id = l.id
+    JOIN users u ON u.id = ul.user_id
+    WHERE u.username = ?
   `,
     )
-    .all(userId);
+    .all(username);
 }
 
-function deleteForUser(username: string, licenceId: string) {
+function deleteForUser(username: string, licenseId: string) {
   return database
     .prepare(
       `
-    DELETE ul FROM users_licences ul
-    JOIN licences l on ul.licence_id = l.id
+    DELETE ul FROM users_licenses ul
+    JOIN licenses l on ul.license_id = l.id
     JOIN users u on ul.username = u.username
-    WHERE u.username = ? AND ul.licence_id = ?
+    WHERE u.username = ? AND ul.license_id = ?
   `,
     )
-    .run(username, licenceId);
+    .run(username, licenseId);
 }
 
-function addForUser(username: string, licenceId: string) {
-  // TODO: need some validation of licenceId
+function addForUser(username: string, licenseId: string) {
+  // TODO: need some validation of licenseId
   // TODO: need to verify that the user exists
-  // TODO: also that the user doesn't already have this licence
+  // TODO: also that the user doesn't already have this license
 
   return database
     .prepare(
       `
-    INSERT INTO users_licences ul (username, licence_id)
+    INSERT INTO users_licenses ul (username, license_id)
     VALUES (?, ?)
   `,
     )
-    .run(username, licenceId);
+    .run(username, licenseId);
 }
 
-export function all(): LicenceType[] {
+export function all(): LicenseType[] {
   const schema = z.array(
     z.object({
       id: z.number(),
@@ -99,14 +100,14 @@ export function all(): LicenceType[] {
     }),
   );
 
-  return schema.parse(database.prepare(`SELECT * FROM licences`).all());
+  return schema.parse(database.prepare(`SELECT * FROM licenses`).all());
 }
 
 function create(uri: string, name: string) {
   return database
     .prepare(
       `
-    INSERT INTO licences (uri, name)
+    INSERT INTO licenses (uri, name)
     VALUES (?, ?)
   `,
     )
@@ -117,7 +118,7 @@ function drop(uri: string) {
   return database
     .prepare(
       `
-    DELETE FROM licences WHERE id = ?
+    DELETE FROM licenses WHERE id = ?
   `,
     )
     .run(uri);
@@ -127,7 +128,7 @@ function get(uri: string) {
   return database
     .prepare(
       `
-    SELECT * FROM licences
+    SELECT * FROM licenses
     WHERE uri = ?
   `,
     )
