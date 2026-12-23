@@ -10,39 +10,26 @@ export const provider: any = new oidc("http://localhost:3001/oidc", {
     const grantId =
       ctx.oidc.result?.consent?.grantId ||
       ctx.oidc.session.grantIdFor(ctx.oidc.client.clientId);
-    console.log({grantId})
+
     if (grantId) {
-      const grant = await ctx.oidc.provider.Grant.find(grantId);
+      const existing = await ctx.oidc.provider.Grant.find(grantId);
 
-      if (ctx.oidc.account && grant.exp < ctx.oidc.session.exp) {
-        console.log(grant);
-        grant.exp = ctx.oidc.session.exp;
+      if (ctx.oidc.account && existing.exp < ctx.oidc.session.exp) {
+        existing.exp = ctx.oidc.session.exp;
 
-        await grant.save();
+        await existing.save();
       }
-      // TODO: double check if we really do need to check who is asking
-      function isFirstParty(client: any) {
-        console.log({ client });
-        return true;
-      }
-      grant.addOIDCClaims(["first_name", "full_name", "name"]);
-      if (isFirstParty(ctx.oidc.client)) {
-        const grant = new ctx.oidc.provider.Grant({
-          clientId: ctx.oidc.client.clientId,
-          accountId: ctx.oidc.session.accountId,
-        });
-
-        grant.addOIDCScope("openid email profile");
-        grant.addOIDCClaims(["first_name"]);
-        grant.addResourceScope(
-          "urn:example:resource-indicator",
-          "api:read api:write",
-        );
-        await grant.save();
-        return grant;
-      }
-
-      return undefined;
+      return existing
     }
+
+    const grant = new ctx.oidc.provider.Grant({
+      clientId: ctx.oidc.client.clientId,
+      accountId: ctx.oidc.session.accountId,
+    });
+
+    grant.addOIDCScope("openid email profile");
+    grant.addOIDCClaims(["full_name"]);
+    await grant.save();
+    return grant;
   },
 });
