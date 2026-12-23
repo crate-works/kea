@@ -1,8 +1,8 @@
-import Router, { RouterMiddleware } from "@koa/router";
+import Router from "@koa/router";
 import * as z from "zod";
 
-import Application, { ApplicationType } from "../Application";
-import License, { LicenseType } from "../License";
+import Application from "../Application";
+import { LicenseType } from "../License";
 import User, { UserType } from "../User";
 import { body, AuthState, admin, validate } from "./util"
 
@@ -62,11 +62,11 @@ const DeleteUserReq = z.object({
 const ChangeUserReq = z.object<UserType>()
 userRouter.post("/:id", validate(DeleteUserReq.or(ChangeUserReq)), async function (ctx) {
   const body = ctx.req.body as z.infer<typeof DeleteUserReq> | z.infer<typeof ChangeUserReq>
-  if ("_method" in body && body._method === "delete") {
-    // TODO: delete
-  } else {
-    // TODO: handle details update
-  }
+    if ("_method" in body && body._method === "delete") {
+      // TODO: delete
+    } else {
+      // TODO: handle details update
+    }
 });
 // TODO: implement reset password
 userRouter.get("/:id/reset-password", async function (ctx) {

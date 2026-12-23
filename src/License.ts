@@ -1,4 +1,4 @@
-import database from "./database";
+import { database } from "./database";
 import * as z from "zod";
 import User from "./User";
 

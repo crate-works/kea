@@ -1,8 +1,9 @@
+import crypto from "node:crypto";
 import * as z from "zod";
 import bcrypt from "bcrypt";
 
-import database from "./database";
-import {ApplicationType} from "./Application";
+import { database } from "./database";
+import { ApplicationType } from "./Application";
 
 const schema = z.object({
   id: z.number(),
@@ -15,29 +16,49 @@ const schema = z.object({
   }),
   username: z.string(),
   full_name: z.string(),
-  applications: z.array(z.object<ApplicationType>()).optional()
+  applications: z.array(z.object<ApplicationType>()).optional(),
 });
 
 export type UserType = z.infer<typeof schema>;
 
 function all() {
   return z.array(schema).parse(database
-    .prepare(
-      `
+      .prepare(
+        `
     SELECT * from users
   `,
-    )
+      )
     .all());
 }
 
-function create(username: string, full_name: string) {
+async function create(user: {
+  username: string;
+  plaintext_password: string;
+  licenses: number[];
+  full_name: string;
+  is_admin?: number;
+  applications?: { license: number; text?: string }[];
+}) {
+  const saltRounds = 10;
+
+  const hashed_password = await bcrypt.hash(
+    user.plaintext_password,
+    saltRounds,
+  );
+  const api_key = crypto.randomUUID();
   return database
     .prepare(
       `
-    INSERT INTO users (username, full_name) VALUES (?, ?)
+    INSERT INTO users (username, password, full_name, is_admin, api_key) VALUES (?, ?, ?, ?, ?)
   `,
     )
-    .run(username, full_name);
+    .run(
+      user.username,
+      hashed_password,
+      user.full_name,
+      user.is_admin || 0,
+      api_key,
+    );
 }
 
 function byId(id: string | number | bigint) {
@@ -87,7 +108,6 @@ function licenses(userId: string) {
       .all(userId),
   );
 }
-
 
 function applications(userId: string) {
   const schema = z.array(

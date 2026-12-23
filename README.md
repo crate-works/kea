@@ -1,9 +1,33 @@
 Small authorisation and authentication server
 
+# Prerequisites
+
+```
+node >= v26
+npm
+```
+
+# Getting started (dev environment setup)
+
+Run Kea with
+
 ```shell
 npm install
-node ./seed.ts
 SESSION_SECRET=asdf npm run dev
+```
+
+To connect the license server with [huexolotl](https://github.com/crate-works/huexolotl/),
+
+Modify Huexolotl's `.env` file with the following:
+
+```sh
+REMS_USER=admin@exmaple
+REMS_ENDPOINT=localhost:3001
+REMS_API_KEY=
+
+OIDC_UPSTREAM_ISSUER=http://localhost:3001/oidc
+OIDC_UPSTREAM_CLIENT_ID=authnz
+OIDC_UPSTREAM_CLIENT_SECRET=authnz
 ```
 
 

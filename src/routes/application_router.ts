@@ -1,4 +1,4 @@
-import Router, { RouterMiddleware } from "@koa/router";
+import Router from "@koa/router";
 import * as z from "zod";
 
 import Application, { ApplicationType } from "../Application";
@@ -62,9 +62,9 @@ const CreateApplicationReq = z.object({
   licenseId: z.string(),
   applicationText: z.string(),
 });
-applicationRouter.post("/application/new", body, async function (ctx, next) {
+applicationRouter.post("/application/new", body, async function (ctx, _next) {
   const { licenseId, applicationText } = ctx.req.body as z.infer<typeof CreateApplicationReq>;
-  
+
   const userId = ctx.state.user?.id
   if (!userId) {
     return ctx.status = 401;

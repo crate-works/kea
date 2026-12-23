@@ -1,12 +1,12 @@
 import * as z from "zod";
-import Router, { RouterMiddleware } from "@koa/router";
+import { RouterMiddleware } from "@koa/router";
 import koaBody from "koa-body";
 import { Middleware } from "koa";
 import { UserType } from "../User";
 
 export function validate<T>(schema: z.ZodType<T>): RouterMiddleware {
   return async (ctx, next) => {
-    const { data, error, success } = schema.safeParse(ctx.req.body);
+    const { data, error, success: _success } = schema.safeParse(ctx.req.body);
     if (error) {
       ctx.status = 400;
       // TODO: make this error nicer
@@ -32,9 +32,9 @@ export async function unimplemented(ctx: {
 
 
 export function admin(): Middleware {
-   return async (ctx, next) => {
-     if (!ctx.session.currentUser) {
-       ctx.status = 401
+  return async (ctx, next) => {
+    if (!ctx.session.currentUser) {
+      ctx.status = 401
       return ctx.render("error/401")
     } else if (!ctx.session.currentUser.is_admin) {
       ctx.status = 403

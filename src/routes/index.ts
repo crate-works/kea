@@ -1,8 +1,7 @@
-import Router, { RouterMiddleware } from "@koa/router";
+import Router from "@koa/router";
 import * as z from "zod";
-import { Middleware } from "koa";
-import koaBody from "koa-body";
-import User, { UserType } from "../User";
+
+import User from "../User";
 import { userRouter } from "./user_router.ts"
 import { licenseRouter } from "./license_router.ts"
 import { applicationRouter } from "./application_router.ts"
@@ -19,10 +18,10 @@ router.get("/", async (ctx) => {
 router.get("/login", async (ctx) => {
   return ctx.render("login/form",
     {
-      forgotPasswordHelp: "Please contact the administrator to reset your password.",
-      requestAccountHelp: "Please contact the administrator to request an account.",
-    }
-  );
+    forgotPasswordHelp: "Please contact the administrator to reset your password.",
+    requestAccountHelp: "Please contact the administrator to request an account.",
+  }
+);
 });
 router.post("/login", body, validate(LoginReq), async (ctx) => {
   const { username, password } = ctx.req.body as z.infer<typeof LoginReq>;
@@ -42,25 +41,28 @@ router.get("/logout", async (ctx) => {
 
 router.get("/entitlements", body, async (ctx, _next) => {
   const apiKey = ctx.headers["x-rems-api-key"];
-  const userId = ctx.headers["x-rems-user-id"];
-  console.log(`entitlements for ${userId}`)
+  const remsUserId = ctx.headers["x-rems-user-id"];
+  const username = ctx.params["user"];
+
   // TODO: validate api key and user id etc etc
+
+  console.log(`entitlements for ${username}`);
 
   if (apiKey) {
     throw new Error("api keys not implemented");
   }
-  if (typeof userId !== "string") {
+  if (typeof remsUserId !== "string") {
     ctx.body = "x-rems-user-id should be a string";
     return;
   }
 
-  const licenses = License.forUser(userId);
+  const licenses = License.forUser(remsUserId);
   // TODO: error handling for licenses
 
   ctx.body = licenses.map((license) => ({
     resource: license.uri,
     user: {
-      userid: userId,
+      userId: username,
       // TODO: actually put them there
       name: null,
       email: null,

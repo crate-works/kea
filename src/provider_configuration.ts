@@ -2,7 +2,7 @@ import Koa from "koa";
 import { type Configuration } from "oidc-provider";
 
 import _SqliteAdapter from "./sqlite_adapter.js";
-import database from "./database.js";
+import { database } from "./database";
 
 function _pkceRequired(_a: any, _b: any) {
   return false;

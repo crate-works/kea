@@ -1,10 +1,9 @@
-import Router, { RouterMiddleware } from "@koa/router";
+import Router from "@koa/router";
 import * as z from "zod";
 
-import Application, { ApplicationType } from "../Application";
+import { body, AuthState, unimplemented, validate } from "./util";
 import License, { LicenseType } from "../License";
-import User, { UserType } from "../User";
-import { body, AuthState, unimplemented, validate } from "./util"
+import { UserType } from "../User";
 
 const licenseRouter = new Router<
   AuthState & {
@@ -17,7 +16,7 @@ const licenseRouter = new Router<
     ctx.throw("License not found");
   } else {
     const users = License.users(licenseId);
-  
+
     ctx.state.license = license;
     ctx.state.users = users || [];
   }
@@ -44,7 +43,7 @@ licenseRouter.post(
   validate(CreateLicenseReq),
   async function (ctx) {
     const { uri, name } = ctx.req.body as z.infer<typeof CreateLicenseReq>;
-    const { changes, lastInsertRowid } = License.create(uri, name);
+    const { changes: _changes, lastInsertRowid } = License.create(uri, name);
 
     const license = License.byId(lastInsertRowid);
 

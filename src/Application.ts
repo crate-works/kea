@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-import database from "./database";
+import { database } from "./database";
 
 const schema = z.object({
   id: z.number(),

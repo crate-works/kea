@@ -10,7 +10,7 @@ export const provider: any = new oidc("http://localhost:3001/oidc", {
     const grantId =
       ctx.oidc.result?.consent?.grantId ||
       ctx.oidc.session.grantIdFor(ctx.oidc.client.clientId);
-console.log({grantId})
+    console.log({grantId})
     if (grantId) {
       const grant = await ctx.oidc.provider.Grant.find(grantId);
 

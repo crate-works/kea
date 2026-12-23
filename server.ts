@@ -1,30 +1,24 @@
 import Koa from "koa";
+import "reflect-metadata";
 import { koaBody } from "koa-body";
 import serve from "koa-static";
 import mount from "koa-mount";
 import session from "koa-session";
 import cors from "@koa/cors";
 import views from "@ladjs/koa-views";
+import readline from "node:readline/promises";
+import fs from "node:fs";
 
 import router from "./src/routes";
-
-import { provider } from "./src/oidc_provider"
-
-import { migrate } from "./src/database";
-
-const body = koaBody({
-  text: false,
-  json: false,
-  patchNode: true,
-  patchKoa: true,
-});
+import { provider } from "./src/oidc_provider";
+import { database, migrate, seed } from "./src/database";
 
 const app = new Koa();
 
 if (!process.env.SESSION_SECRET) throw new Error("must set SESSION_SECRET");
 
 // trust x-forwarded-* headers, so /oidc/.well-known/configuration shows the correct URLs in production
-if (process.env.NODE_ENV == 'production') app.proxy = true;
+if (process.env.NODE_ENV == "production") app.proxy = true;
 
 app.keys = [process.env.SESSION_SECRET];
 
@@ -53,9 +47,24 @@ app.use(async function (ctx, next) {
   return next();
 });
 app.use(router.routes()).use(router.allowedMethods());
-// TODO: enable this
+
 app.use(mount("/oidc", provider));
-migrate()
+
+if (!fs.existsSync("db.sqlite") && process.env.NODE_ENV === "development") {
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+  let answer = await rl.question(`Do you want to seed the database with example data? [yes/no] `)
+  database.open();
+  if (answer == "yes") {
+    seed();
+  }
+  rl.close();
+} else {
+  database.open();
+  migrate();
+}
 
 app.listen(3001);
 

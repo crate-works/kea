@@ -7,13 +7,14 @@
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
-    "dev": "nodemon -e js,pug,ts,json,css --exec tsx server.ts",
-    "seed": "node seed.ts",
+    "dev": "NODE_ENV=development nodemon -e js,pug,ts,json,css --exec tsx server.ts",
+    "dev:bootstrap_db": "node ./seed.ts",
     "test": "jest"
   },
   "dependencies": {
     "@ladjs/koa-views": "^9.0.0",
     "bcrypt": "^6.0.0",
+    "better-sqlite3": "^13.2.0",
     "jose": "^6.2.3",
     "koa-body": "^8.0.0",
     "koa-mount": "^4.2.0",
@@ -21,7 +22,9 @@
     "koa-static": "^5.0.0",
     "oidc-provider": "^9.8.3",
     "pug": "^3.0.4",
-    "tsx": "^4.23.12"
+    "reflect-metadata": "^0.2.2",
+    "tsx": "^4.23.12",
+    "typeorm": "^1.1.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -35,6 +38,7 @@
     "@types/oidc-provider": "^9.11.1",
     "eslint": "^10.9.1",
     "nodemon": "^3.1.14",
+    "prettier": "^3.10.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.68.0"
   },
