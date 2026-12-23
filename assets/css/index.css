@@ -119,3 +119,9 @@ details {
 details summary {
   margin-left: -1em;
 }
+
+.error {
+  padding: 0.5em;
+  border: 1px darkred solid;
+  background: pink;
+}

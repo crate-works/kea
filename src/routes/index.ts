@@ -44,38 +44,35 @@ router.get("/entitlements", body, async (ctx, _next) => {
   const remsUserId = ctx.headers["x-rems-user-id"];
   const username = ctx.params["user"];
 
-  // TODO: validate api key and user id etc etc
-
-  console.log(`entitlements for ${username}`);
-
-  if (apiKey) {
-    throw new Error("api keys not implemented");
-  }
   if (typeof remsUserId !== "string") {
     ctx.body = "x-rems-user-id should be a string";
     return;
   }
 
-  const licenses = License.forUser(remsUserId);
-  // TODO: error handling for licenses
-
-  ctx.body = licenses.map((license) => ({
-    resource: license.uri,
-    user: {
-      userId: username,
-      // TODO: actually put them there
-      name: null,
-      email: null,
-      // TODO: check if we really need organizations
-      organizations: [{ "organization/id": null }],
-      "notification-email": null,
-      "researcher-status-by": null,
-    },
-    "application-id": 0,
-    start: "1970-01-01T00:00:00.000Z",
-    end: "1970-01-01T00:00:00.000Z",
-    mail: null,
-  }));
+  if (User.validateApiKey(remsUserId, apiKey)) {
+    const licenses = License.forUser(remsUserId);
+    // TODO: error handling for licenses
+  
+    ctx.body = licenses.map((license) => ({
+      resource: license.uri,
+      user: {
+        userId: username,
+        // TODO: actually put them there
+        name: null,
+        email: null,
+        // TODO: check if we really need organizations
+        organizations: [{ "organization/id": null }],
+        "notification-email": null,
+        "researcher-status-by": null,
+      },
+      "application-id": 0,
+      start: "1970-01-01T00:00:00.000Z",
+      end: "1970-01-01T00:00:00.000Z",
+      mail: null,
+    }));
+  } else {
+    ctx.status = 401;
+  }
 });
 router.get("/catalogue/application", async (ctx, _next) => {
   const licenseId = ctx.query["id"];

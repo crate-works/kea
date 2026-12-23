@@ -27,12 +27,23 @@ interactionRouter.get("/interaction/:uid", async function (ctx, _next) {
   }
 })
 interactionRouter.post("/interaction/:uid/login", body, async function (ctx, _next) {
-    const { prompt: { name } } = await provider.interactionDetails(ctx.req, ctx.res);
-    const { username, password: _password } = ctx.req.body as z.infer<typeof LoginReq>;
+    const { uid, prompt: { name } } = await provider.interactionDetails(ctx.req, ctx.res);
+    const { username, password: password } = ctx.req.body as z.infer<typeof LoginReq>;
 
     assert.equal(name, 'login')
 
     assert.equal(User.byUsername(username).username, username);
+    const valid = await User.authenticate(username, password);
+
+    if (!valid) {
+      ctx.status = 401
+      return ctx.render('login/oidc_form', {
+        uid,
+        forgotPasswordHelp: "Please contact the administrator to reset your password.",
+        requestAccountHelp: "Please contact the administrator to request an account.",
+        errorMessage: "Incorrect username or password"
+      })
+    }
 
     const result = {
       login: {

@@ -2,6 +2,8 @@ extends ../index
 
 block main
   h1 Login page
+  if errorMessage
+    .error #{errorMessage}
   form(method="post" action=`/interaction/${uid}/login`)
     label Username
       input(type="text" name="username")

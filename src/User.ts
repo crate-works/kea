@@ -133,6 +133,15 @@ function applications(userId: string) {
   );
 }
 
+function validateApiKey(username: string, apiKey: string) {
+  const user = database.prepare(
+    "SELECT api_key from users where username = ?"
+  ).get(username)
+  console.log(username)
+  console.log(apiKey)
+  return false
+}
+
 async function authenticate(username: string, password: string) {
   const query = database.prepare(
     "SELECT password FROM users WHERE username = ?",
@@ -163,4 +172,5 @@ export default {
   applications,
   schema,
   authenticate,
+  validateApiKey
 };
