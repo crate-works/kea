@@ -43,9 +43,15 @@ router.get("/entitlements", body, async (ctx, _next) => {
   const apiKey = ctx.headers["x-rems-api-key"];
   const remsUserId = ctx.headers["x-rems-user-id"];
   const username = ctx.params["user"];
-
+  
+  if (!apiKey || typeof apiKey === 'object') {
+    ctx.body = "x-rems-api-key should be a string";
+    ctx.status = 400
+    return;
+  }
   if (typeof remsUserId !== "string") {
     ctx.body = "x-rems-user-id should be a string";
+    ctx.status = 400
     return;
   }
 

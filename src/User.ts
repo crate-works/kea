@@ -133,12 +133,23 @@ function applications(userId: string) {
   );
 }
 
-function validateApiKey(username: string, apiKey: string) {
+/**
+ * 
+ * @param username 
+ * @param providedApiKey 
+ * @param adminOnly (default `true`) refuse to validate non-admin API keys
+ * @returns 
+ */
+function validateApiKey(username: string, providedApiKey: string, adminOnly = true) {
   const user = database.prepare(
-    "SELECT api_key from users where username = ?"
+    "SELECT is_admin, api_key from users where username = ?"
   ).get(username)
-  console.log(username)
-  console.log(apiKey)
+  if (providedApiKey) {
+    if (adminOnly && !user?.is_admin) {
+      return false
+    }
+    return user?.api_key === providedApiKey
+  }
   return false
 }
 
